@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MUST × TWAI — Inspire-to-Book POC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+    --font-body:'Inter',-apple-system,system-ui,sans-serif;
+    --font-serif:'Instrument Serif',Georgia,serif;
+    --font-mono:'Space Mono',ui-monospace,monospace;
+    --ink:#100f0d;--ink2:#3b3a37;--muted:#7a7873;--canvas:#f4f2ee;--paper:#fff;--line:#e7e4dd;--night:#0c0b0a;
+    --blue:#3b5bff;--indigo:#5b46f2;--cyan:#16c7e0;--coral:#ff5d57;--amber:#ffb020;--green:#13b87a;
+    --grad:linear-gradient(115deg,#5b46f2,#16c7e0);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{font-family:var(--font-body);color:var(--ink);background:#cfcabf}
+  .eyebrow{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .serif-i{font-family:var(--font-serif);font-style:italic;font-weight:400}
+
+  @page{size:A4;margin:0}
+  .page{width:210mm;min-height:297mm;background:var(--canvas);padding:16mm 15mm;position:relative;overflow:hidden;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+
+  /* running header / footer */
+  .rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:11mm;padding-bottom:5mm;border-bottom:1px solid var(--line)}
+  .logo{font-family:var(--font-display);font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .logo .must{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .x{color:var(--muted);font-weight:300}
+  .pgtag{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .pfoot{position:absolute;bottom:9mm;left:15mm;right:15mm;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;border-top:1px solid var(--line);padding-top:4mm}
+
+  .stepnum-lg{font-family:var(--font-display);font-weight:800;font-size:64px;line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.4px #d8d3c8}
+
+  /* ---------- COVER ---------- */
+  .cover{background:var(--night);color:#fff;padding:0;display:flex;flex-direction:column}
+  .cover .mesh{position:absolute;inset:0;
+    background:radial-gradient(55% 70% at 85% 10%,rgba(91,70,242,.6),transparent 60%),
+              radial-gradient(50% 60% at 8% 95%,rgba(22,199,224,.5),transparent 60%),
+              radial-gradient(40% 50% at 60% 115%,rgba(255,93,87,.4),transparent 60%)}
+  .cover .grid-tx{position:absolute;inset:0;opacity:.35;mix-blend-mode:overlay;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:40px 40px}
+  .cover-in{position:relative;z-index:2;padding:24mm 18mm;display:flex;flex-direction:column;height:297mm}
+  .cover .logo{font-size:20px}
+  .cover .logo .twai{color:#fff}
+  .cover-mid{margin-top:auto;margin-bottom:auto}
+  .cover .kick{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#a9a6ff;margin-bottom:20px}
+  .cover h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;line-height:1.02;font-size:54px}
+  .cover h1 .accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cover h1 .serif-i{color:#fff}
+  .cover .lede{color:#c9c7d6;font-size:15px;line-height:1.6;max-width:150mm;margin-top:22px}
+  .pains{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+  .pchip{font-family:var(--font-mono);font-size:10px;color:#ffd9d7;background:rgba(255,93,87,.12);border:1px solid rgba(255,93,87,.34);padding:7px 12px;border-radius:999px}
+  .cover-foot{display:flex;justify-content:space-between;align-items:flex-end;color:#8f8da6;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+  .cover .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;color:#cfcde0}
+
+  /* ---------- Section heads ---------- */
+  .shead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8mm}
+  .shead h2{font-family:var(--font-display);font-weight:700;font-size:30px;letter-spacing:-.025em;line-height:1;margin-top:5px}
+  .shead .sub{font-size:12.5px;color:var(--muted);margin-top:7px;max-width:140mm;line-height:1.5}
+
+  /* ---------- Discover cards ---------- */
+  .feed{display:grid;grid-template-columns:repeat(2,1fr);gap:7mm}
+  .card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+  .thumb{height:42mm;position:relative;display:grid;place-items:center}
+  .thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.28))}
+  .play{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;z-index:2}
+  .play:after{content:"";border-left:14px solid var(--night);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+  .src{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.1em;padding:4px 9px;border-radius:7px;background:rgba(12,11,10,.6);color:#fff;text-transform:uppercase}
+  .vlen{position:absolute;bottom:10px;right:10px;z-index:2;font-family:var(--font-mono);font-size:10px;background:rgba(0,0,0,.5);color:#fff;padding:3px 7px;border-radius:6px}
+  .card-b{padding:13px 15px 15px}
+  .creator{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-bottom:7px}
+  .av{width:22px;height:22px;border-radius:50%;color:#fff;display:grid;place-items:center;font-family:var(--font-display);font-size:10px;font-weight:700}
+  .card-b h3{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.1;margin-bottom:5px}
+  .loc{font-size:11.5px;color:var(--muted)}
+  .eng{display:flex;gap:14px;margin-top:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+  .note-row{margin-top:7mm;font-size:11px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 15px;line-height:1.5}
+  .note-row b{font-family:var(--font-display)}
+
+  /* ---------- Bundle ---------- */
+  .two{display:grid;grid-template-columns:1fr 62mm;gap:7mm;align-items:start}
+  .bundle-head{display:flex;gap:13px;align-items:center;margin-bottom:5mm;padding:15px;border-radius:14px;background:linear-gradient(120deg,#faf9f6,#f1eee8);border:1px solid var(--line)}
+  .bundle-head .ic{width:44px;height:44px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:21px}
+  .bundle-head h3{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-.02em}
+  .bundle-head p{font-size:11px;color:var(--muted);margin-top:2px}
+  .card-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:5px 17px}
+  .lineitem{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .lineitem:last-child{border-bottom:0}
+  .li-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+  .li-flight{background:#e7ecff}.li-hotel{background:#efeaff}.li-act{background:#fff0d9}
+  .li-main{flex:1}
+  .li-main .t{font-family:var(--font-display);font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .li-main .d{font-size:10.5px;color:var(--muted);margin-top:2px;font-family:var(--font-mono)}
+  .li-tag{font-family:var(--font-mono);font-size:8.5px;font-weight:700;padding:3px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em}
+  .tag-ndc{background:#dde4ff;color:#2f3fd6}.tag-social{background:#ffe1e0;color:#d8332e}
+  .li-price{font-family:var(--font-display);font-weight:700;font-size:15px}
+  .anc{margin-top:6mm}
+  .anc h4{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin-bottom:11px}
+  .anc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--paper)}
+  .toggle.on{border-color:var(--cyan);background:linear-gradient(120deg,#effdff,#f4faff)}
+  .toggle .tl{font-size:12px;font-weight:600}.toggle .tl small{display:block;color:var(--muted);font-weight:400;font-size:10px;margin-top:1px}
+  .toggle .pr{font-family:var(--font-display);font-weight:700;font-size:13px}
+  .sw{width:38px;height:22px;border-radius:999px;background:#d6d2c8;position:relative;flex:0 0 auto}
+  .sw:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .toggle.on .sw{background:var(--cyan)}.toggle.on .sw:after{left:18px}
+
+  /* metrics card */
+  .mcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+  .totbox{background:var(--night);color:#fff;padding:18px;position:relative;overflow:hidden}
+  .totbox .mesh{position:absolute;inset:0;background:radial-gradient(80% 100% at 100% 0%,rgba(91,70,242,.5),transparent 55%),radial-gradient(70% 90% at 0% 100%,rgba(22,199,224,.4),transparent 55%)}
+  .totbox>*{position:relative;z-index:2}
+  .totbox .tl{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#a9a6ff}
+  .totbox .tv{font-family:var(--font-display);font-weight:800;font-size:34px;letter-spacing:-.03em;line-height:1;margin-top:6px}
+  .totbox .br{font-family:var(--font-mono);font-size:10px;color:#9ee9f3;margin-top:6px}
+  .metric{padding:13px 16px;border-bottom:1px solid var(--line)}
+  .metric:last-child{border-bottom:0}
+  .metric .ml{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .metric .mv{font-family:var(--font-display);font-weight:800;font-size:23px;letter-spacing:-.02em;margin-top:4px}
+  .mv.up{color:var(--green)}
+  .mv.accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .delta{font-family:var(--font-mono);font-size:9px;font-weight:700;color:var(--green);background:#d6f5e6;padding:3px 8px;border-radius:7px}
+  .conv-pill{font-family:var(--font-serif);font-style:italic;font-size:18px;color:var(--ink2)}
+
+  /* ---------- Payment ---------- */
+  .cur{display:flex;gap:6px;margin-bottom:6mm}
+  .curbtn{font-family:var(--font-mono);border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 13px;font-size:11px;font-weight:700;letter-spacing:.06em}
+  .curbtn.on{background:var(--night);color:#fff;border-color:var(--night)}
+  .pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .pm{border:1px solid var(--line);border-radius:13px;padding:16px 12px;text-align:center;font-size:12px;font-weight:600;background:var(--paper)}
+  .pm.on{border-color:var(--indigo);background:linear-gradient(120deg,#f1efff,#f6f4ff)}
+  .pm .pmic{font-size:23px;display:block;margin-bottom:6px}
+  .pmnote{margin-top:6mm;font-size:12px;color:var(--ink2);background:linear-gradient(120deg,#faf9f6,#f1eee8);border:1px solid var(--line);border-radius:13px;padding:15px;display:flex;gap:12px;line-height:1.5}
+  .pmnote b{font-family:var(--font-display)}
+
+  /* ---------- Architecture ---------- */
+  .arch-intro{font-size:12.5px;color:var(--ink2);margin-bottom:7mm;line-height:1.55;max-width:150mm}
+  .arch-intro b{font-family:var(--font-display)}
+  .arch{display:grid;grid-template-columns:1fr 46px 1fr 46px 1fr;align-items:center}
+  .col-title{font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);font-weight:700;margin-bottom:11px;text-align:center}
+  .node{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:11.5px;font-weight:600;margin-bottom:9px;background:var(--paper);display:flex;align-items:center;gap:9px}
+  .node small{display:block;font-weight:400;color:var(--muted);font-size:9.5px;font-family:var(--font-mono);margin-top:1px}
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .d-legacy{background:#9a968c}.d-social{background:var(--coral)}.d-pay{background:var(--green)}
+  .hub{background:var(--night);color:#fff;border-radius:18px;padding:20px 16px;text-align:center;position:relative;overflow:hidden}
+  .hub .mesh{position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 0%,rgba(91,70,242,.5),transparent 60%),radial-gradient(60% 80% at 50% 120%,rgba(22,199,224,.4),transparent 60%)}
+  .hub>*{position:relative;z-index:2}
+  .hub .hb{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#9ee9f3}
+  .hub h3{font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.02em;margin:8px 0}
+  .hub p{font-size:10.5px;color:#c9c7d6;line-height:1.5}
+  .hub .built{margin-top:12px;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;background:var(--grad);display:inline-block;padding:6px 12px;border-radius:999px;font-weight:700}
+  .arrowcol{display:grid;place-items:center}
+  .arrow{color:var(--cyan);font-size:26px;font-weight:800}
+  .store{background:linear-gradient(125deg,#eefcff,#f1f4ff);border:1px solid #c5ecf3;border-radius:14px;padding:16px;text-align:center}
+  .store h3{font-family:var(--font-display);font-weight:700;font-size:14px;margin-bottom:5px}
+  .store p{font-size:10.5px;color:var(--muted);line-height:1.5}
+
+  .honest{margin-top:7mm;background:linear-gradient(120deg,#fffaf0,#fff4e0);border:1px solid #f5e2b8;border-radius:14px;padding:16px 18px;display:flex;gap:13px}
+  .honest .hi{font-size:20px}
+  .honest h4{font-family:var(--font-display);font-weight:700;font-size:13px;color:#8a5a12;margin-bottom:5px}
+  .honest p{font-size:11.5px;color:#7a5a26;line-height:1.55}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:7mm}
+  .kpi{border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--paper);text-align:center}
+  .kpi .kv{font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.02em}
+  .kpi .kl{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .kpi .kv.g{color:var(--green)} .kpi .kv.a{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 · COVER ============ -->
+<section class="page cover">
+  <div class="mesh"></div><div class="grid-tx"></div>
+  <div class="cover-in">
+    <div class="logo"><span class="must">MUST</span><span class="x">×</span><span class="twai">TWAI</span></div>
+    <div class="cover-mid">
+      <div class="kick">A working concept for TWAI · built by MUST</div>
+      <h1>Turn a <span class="serif-i">scroll</span><br>into a <span class="accent">booked order</span><br>— on one stack.</h1>
+      <p class="lede">A live prototype of how MUST would stitch Trecco-style social discovery into TWAI's retailing &amp; payments flow — inspiration becomes a bundled, paid order without ripping out a single legacy system.</p>
+      <div class="pains">
+        <span class="pchip">Unified retailing</span>
+        <span class="pchip">One connected ecosystem</span>
+        <span class="pchip">Higher attach &amp; ancillary revenue</span>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <span class="pill">Inspire-to-Book · Proof of Concept</span>
+      <span>Illustrative prototype · 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 · DISCOVER ============ -->
+<section class="page">
+  <div class="rh"><div class="logo"><span class="must">MUST</span><span class="x">×</span><span class="twai">TWAI</span></div><div class="pgtag">Inspire-to-Book · 01</div></div>
+  <div class="shead">
+    <div><div class="eyebrow">Step 01 — Discover</div><h2>Social discovery feed</h2>
+      <div class="sub">Creator-led short video — the Trecco inspiration layer. The journey starts where travellers actually are: watching, saving, and getting inspired.</div></div>
+    <div class="stepnum-lg">01</div>
+  </div>
+  <div class="feed">
+    <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#ff5d57,#ffb020)"><span class="src">▶ Trecco</span><div class="play"></div><span class="vlen">0:42</span></div>
+      <div class="card-b"><div class="creator"><span class="av" style="background:linear-gradient(135deg,#ff5d57,#ffb020)">W</span>@wanderlina</div><h3>Sunrise hot-air balloon</h3><div class="loc">📍 Cappadocia, Türkiye</div><div class="eng"><span>❤ 182k</span><span>🔖 24k saved</span></div></div></div>
+    <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#ffb020,#ff5d57)"><span class="src">▶ Trecco</span><div class="play"></div><span class="vlen">1:03</span></div>
+      <div class="card-b"><div class="creator"><span class="av" style="background:linear-gradient(135deg,#ffb020,#ff5d57)">R</span>@theroamingr</div><h3>Desert dune safari at dusk</h3><div class="loc">📍 Dubai, UAE</div><div class="eng"><span>❤ 241k</span><span>🔖 37k saved</span></div></div></div>
+    <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#13b87a,#16c7e0)"><span class="src">▶ Trecco</span><div class="play"></div><span class="vlen">0:58</span></div>
+      <div class="card-b"><div class="creator"><span class="av" style="background:linear-gradient(135deg,#13b87a,#16c7e0)">M</span>@maxeats</div><h3>Old town street-food crawl</h3><div class="loc">📍 Bangkok, Thailand</div><div class="eng"><span>❤ 96k</span><span>🔖 15k saved</span></div></div></div>
+    <div class="card"><div class="thumb" style="background:linear-gradient(135deg,#16c7e0,#5b46f2)"><span class="src">▶ Trecco</span><div class="play"></div><span class="vlen">1:21</span></div>
+      <div class="card-b"><div class="creator"><span class="av" style="background:linear-gradient(135deg,#16c7e0,#5b46f2)">O</span>@oceansoul</div><h3>Diving the coral reef</h3><div class="loc">📍 Bali, Indonesia</div><div class="eng"><span>❤ 138k</span><span>🔖 29k saved</span></div></div></div>
+  </div>
+  <div class="note-row"><b>Why this matters →</b> Today that inspiration leaks away to third-party sites. Capturing it inside TWAI's ecosystem — Trecco + Travello + BackpackerDeals — is the front door to every downstream booking. Tapping any video starts a sellable trip.</div>
+  <div class="pfoot"><span>MUST × TWAI · Custom software</span><span>Page 2 / 5</span></div>
+</section>
+
+<!-- ============ PAGE 3 · BUNDLE ============ -->
+<section class="page">
+  <div class="rh"><div class="logo"><span class="must">MUST</span><span class="x">×</span><span class="twai">TWAI</span></div><div class="pgtag">Inspire-to-Book · 02</div></div>
+  <div class="shead">
+    <div><div class="eyebrow">Step 02 — Bundle</div><h2>Smart bundle</h2>
+      <div class="sub">One tap on a video assembles a complete, sellable offer &amp; order — flight, stay and the experience itself — across NDC, marketplace and social inventory.</div></div>
+    <div class="stepnum-lg">02</div>
+  </div>
+  <div class="two">
+    <div>
+      <div class="bundle-head"><div class="ic">🧩</div><div><h3>Desert dune safari · Dubai, UAE</h3><p>Inspired by @theroamingr's video — assembled in one order.</p></div></div>
+      <div class="card-wrap">
+        <div class="lineitem"><div class="li-ic li-flight">✈️</div><div class="li-main"><div class="t">Emirates <span class="li-tag tag-ndc">NDC offer</span></div><div class="d">LHR → DXB · NDC · Saver+</div></div><div class="li-price">$540</div></div>
+        <div class="lineitem"><div class="li-ic li-hotel">🏨</div><div class="li-main"><div class="t">Desert Rose Resort</div><div class="d">3 nights · dynamic packaging</div></div><div class="li-price">$610</div></div>
+        <div class="lineitem"><div class="li-ic li-act">🎟️</div><div class="li-main"><div class="t">Dune safari + BBQ dinner <span class="li-tag tag-social">from Trecco</span></div><div class="d">via Travello / BackpackerDeals</div></div><div class="li-price">$130</div></div>
+      </div>
+      <div class="anc">
+        <h4>Add-ons the engine merchandised for this trip</h4>
+        <div class="anc-grid">
+          <div class="toggle on"><div class="tl">Extra checked bag<small>23kg</small></div><div style="display:flex;align-items:center;gap:11px"><span class="pr">$40</span><span class="sw"></span></div></div>
+          <div class="toggle"><div class="tl">Lounge access<small>DXB</small></div><div style="display:flex;align-items:center;gap:11px"><span class="pr">$55</span><span class="sw"></span></div></div>
+          <div class="toggle on"><div class="tl">Sandboarding upgrade<small>creator add-on</small></div><div style="display:flex;align-items:center;gap:11px"><span class="pr">$35</span><span class="sw"></span></div></div>
+          <div class="toggle"><div class="tl">Trip protection<small>cancel-any-reason</small></div><div style="display:flex;align-items:center;gap:11px"><span class="pr">$42</span><span class="sw"></span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="mcard">
+      <div class="totbox"><div class="mesh"></div><div class="tl">Order value · live</div><div class="tv">$1,355</div><div class="br">Flight $540 + extras $815</div></div>
+      <div class="metric"><div class="ml">Flight-only — legacy capture</div><div class="mv">$540</div></div>
+      <div class="metric"><div class="ml">Attach / ancillary revenue <span class="delta">+151%</span></div><div class="mv up">$815</div></div>
+      <div class="metric"><div class="ml">Revenue uplift vs. seat-only</div><div class="mv accent">151%</div></div>
+      <div class="metric"><div class="ml">Conversion character</div><div class="conv-pill">high-intent</div></div>
+    </div>
+  </div>
+  <div class="note-row"><b>The commercial point →</b> A legacy seat-only sale captures <b>$540</b>. The same inspired traveller, bundled, becomes a <b>$1,355</b> order — <b>2.5× the value</b> — without forcing the airline off its existing systems.</div>
+  <div class="pfoot"><span>MUST × TWAI · Custom software</span><span>Page 3 / 5</span></div>
+</section>
+
+<!-- ============ PAGE 4 · PAY ============ -->
+<section class="page">
+  <div class="rh"><div class="logo"><span class="must">MUST</span><span class="x">×</span><span class="twai">TWAI</span></div><div class="pgtag">Inspire-to-Book · 03</div></div>
+  <div class="shead">
+    <div><div class="eyebrow">Step 03 — Pay</div><h2>Unified payment</h2>
+      <div class="sub">One checkout, every rail. The order settles through a single orchestration layer that picks the lowest-cost path per offer — across cards, wallets, BNPL, local rails and loyalty.</div></div>
+    <div class="stepnum-lg">03</div>
+  </div>
+  <div class="cur">
+    <span class="curbtn">USD</span><span class="curbtn on">AED</span><span class="curbtn">EUR</span><span class="curbtn">THB</span>
+  </div>
+  <div class="pay-grid">
+    <div class="pm on"><span class="pmic">💳</span>Visa / Mastercard</div>
+    <div class="pm"><span class="pmic"></span>Apple Pay</div>
+    <div class="pm"><span class="pmic">🅖</span>Google Pay</div>
+    <div class="pm"><span class="pmic">🧾</span>Klarna · BNPL</div>
+    <div class="pm"><span class="pmic">✈️</span>Airline points</div>
+    <div class="pm"><span class="pmic">🌐</span>UPI / Alipay</div>
+  </div>
+  <div class="pmnote"><span>💳</span><div><b>One order, orchestrated payment.</b> The same checkout routes cards, wallets, BNPL, local rails and loyalty redemption — picking the lowest-cost path per offer. Mirrors a GQ&nbsp;Pay-style layer, built bespoke to TWAI's order model, so payment cost is aligned to offer value rather than bolted on.</div></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kv">500+</div><div class="kl">payment methods</div></div>
+    <div class="kpi"><div class="kv g">1</div><div class="kl">unified order</div></div>
+    <div class="kpi"><div class="kv a">↓ cost</div><div class="kl">per booking</div></div>
+  </div>
+  <div class="note-row" style="margin-top:7mm"><b>Why this matters →</b> Payments are a priority for modern retailing: <i>unified orchestration that aligns payment cost with offer value.</i> This is where multi-currency, loyalty and fraud live — all of which sit beyond NDC's scope.</div>
+  <div class="pfoot"><span>MUST × TWAI · Custom software</span><span>Page 4 / 5</span></div>
+</section>
+
+<!-- ============ PAGE 5 · UNDER THE HOOD ============ -->
+<section class="page">
+  <div class="rh"><div class="logo"><span class="must">MUST</span><span class="x">×</span><span class="twai">TWAI</span></div><div class="pgtag">Inspire-to-Book · 04</div></div>
+  <div class="shead">
+    <div><div class="eyebrow">Step 04 — Architecture</div><h2>Under the hood</h2>
+      <div class="sub">The traveller sees one clean storefront. Underneath, MUST's orchestration layer reconciles the fragmented sources and the three acquired platforms into a single offer &amp; order.</div></div>
+    <div class="stepnum-lg">04</div>
+  </div>
+  <p class="arch-intro">No rip-and-replace. Legacy stays; a thin custom layer makes everything sellable and serviceable as one — <b>reissues and refunds included</b>, which is exactly where NDC-only setups break.</p>
+  <div class="arch">
+    <div>
+      <div class="col-title">Fragmented sources</div>
+      <div class="node"><span class="dot d-legacy"></span><span>EDIFACT / GDS<small>legacy distribution</small></span></div>
+      <div class="node"><span class="dot d-legacy"></span><span>NDC Offers &amp; Orders<small>airline content</small></span></div>
+      <div class="node"><span class="dot d-social"></span><span>Trecco<small>social discovery video</small></span></div>
+      <div class="node"><span class="dot d-social"></span><span>Travello + BackpackerDeals<small>activities &amp; community</small></span></div>
+      <div class="node"><span class="dot d-pay"></span><span>Payment rails<small>500+ methods</small></span></div>
+    </div>
+    <div class="arrowcol"><div class="arrow">→</div></div>
+    <div>
+      <div class="col-title">MUST orchestration</div>
+      <div class="hub"><div class="mesh"></div><div class="hb">Unified Offer &amp; Order Layer</div><h3>Normalise · Bundle<br>Price · Settle</h3><p>One data model maps every source into a single sellable, serviceable order.</p><div class="built">⚙ Custom-built by MUST</div></div>
+    </div>
+    <div class="arrowcol"><div class="arrow">→</div></div>
+    <div>
+      <div class="col-title">Traveller storefront</div>
+      <div class="store"><h3>🛍 One Inspire-to-Book journey</h3><p>Discover → bundle → pay → service, across direct &amp; indirect channels — higher attach, lower cost per booking.</p></div>
+    </div>
+  </div>
+  <div class="honest"><span class="hi">🤝</span><div><h4>What's real vs. illustrative</h4><p>This is an <b>illustrative front-end prototype</b> built to demonstrate the concept and delivery capability. Numbers are sample data. In a build phase it would connect to live retailing &amp; payments, NDC offers, and the discovery / activities platforms — scoped via a short discovery sprint, with incremental delivery and no rip-and-replace.</p></div></div>
+  <div class="note-row" style="margin-top:7mm"><b>Next step →</b> A short, paid discovery sprint to map one real journey end-to-end against TWAI's live stack, and size the build. Low risk, fast to value, and it proves the model on your own data.</div>
+  <div class="pfoot"><span>MUST × TWAI · Inspire-to-Book POC · 2026</span><span>Page 5 / 5</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MUST × TWAI — Inspire-to-Book</title>
+
+<!-- Expressive type system. Loads when online; degrades to a strong system stack offline.
+     TIP: open this once on wifi so the browser caches the fonts for your offline demo. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+    --font-body:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --font-serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+    --font-mono:'Space Mono',ui-monospace,'Cascadia Code',monospace;
+
+    --ink:#100f0d; --ink2:#3b3a37; --muted:#7a7873;
+    --canvas:#f4f2ee; --paper:#ffffff; --line:#e7e4dd;
+    --night:#0c0b0a;
+
+    --blue:#3b5bff; --indigo:#5b46f2; --cyan:#16c7e0; --coral:#ff5d57; --amber:#ffb020; --green:#13b87a;
+    --grad:linear-gradient(115deg,#5b46f2,#16c7e0);
+    --grad-warm:linear-gradient(120deg,#ff5d57,#ffb020);
+    --shadow:0 24px 60px -22px rgba(16,15,13,.28);
+    --shadow-s:0 10px 30px -14px rgba(16,15,13,.25);
+    --r:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font-body);background:var(--canvas);color:var(--ink);line-height:1.5;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    background-image:radial-gradient(circle at 100% -10%,rgba(91,70,242,.06),transparent 40%),
+                     radial-gradient(circle at 0% 110%,rgba(22,199,224,.07),transparent 45%)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 26px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .serif-i{font-family:var(--font-serif);font-style:italic;font-weight:400}
+  ::selection{background:#5b46f2;color:#fff}
+
+  /* ---------- Header ---------- */
+  header{background:rgba(244,242,238,.82);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;padding:14px 0}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .logo{font-family:var(--font-display);font-weight:800;font-size:23px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
+  .logo .must{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .x{color:var(--muted);font-weight:300;font-size:18px}
+  .logo .twai{color:var(--ink)}
+  .logo .tagk{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;border-left:1px solid var(--line);padding-left:11px;margin-left:3px}
+  .badge{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);
+    background:var(--paper);border:1px solid var(--line);padding:7px 13px;border-radius:999px;display:flex;align-items:center;gap:7px}
+  .badge .blip{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(19,184,122,.18)}
+
+  /* ---------- Stepper ---------- */
+  .stepper{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .step{display:flex;align-items:center;gap:11px;background:var(--paper);border:1px solid var(--line);
+    color:var(--ink2);padding:9px 16px 9px 11px;border-radius:14px;cursor:pointer;transition:.2s;font-weight:600;font-size:13.5px}
+  .step:hover{border-color:#cfcabf;transform:translateY(-1px)}
+  .step.active{background:var(--night);color:#fff;border-color:var(--night);box-shadow:var(--shadow-s)}
+  .step .n{font-family:var(--font-display);font-weight:700;font-size:14px;width:26px;height:26px;border-radius:9px;
+    display:grid;place-items:center;background:var(--canvas);color:var(--ink)}
+  .step.active .n{background:var(--grad);color:#fff}
+  .step .lbl small{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  .step.active .lbl small{color:rgba(255,255,255,.6)}
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--night);color:#fff;border-radius:28px;margin:24px auto 0;max-width:1148px;
+    padding:48px 46px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .hero:before{content:"";position:absolute;inset:0;
+    background:radial-gradient(60% 90% at 88% 8%,rgba(91,70,242,.55),transparent 60%),
+              radial-gradient(50% 80% at 6% 100%,rgba(22,199,224,.45),transparent 60%),
+              radial-gradient(40% 60% at 60% 120%,rgba(255,93,87,.35),transparent 60%)}
+  .hero:after{content:"";position:absolute;inset:0;opacity:.4;mix-blend-mode:overlay;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:42px 42px}
+  .hero-in{position:relative;z-index:2;max-width:820px}
+  .hero .eyebrow{color:#a9a6ff;margin-bottom:18px}
+  .hero h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;line-height:1.02;
+    font-size:clamp(34px,5.4vw,62px)}
+  .hero h1 .accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 .serif-i{color:#fff;letter-spacing:0}
+  .hero p{color:#c9c7d6;font-size:clamp(15px,1.6vw,17px);margin-top:20px;max-width:680px;line-height:1.55}
+  .pains{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
+  .pchip{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:#ffd9d7;
+    background:rgba(255,93,87,.12);border:1px solid rgba(255,93,87,.34);padding:7px 13px;border-radius:999px}
+
+  /* ---------- Layout ---------- */
+  main{padding:26px 0 70px}
+  .grid{display:grid;grid-template-columns:1fr 332px;gap:24px;align-items:start}
+  @media(max-width:940px){.grid{grid-template-columns:1fr}}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-s);overflow:hidden}
+  .panel-h{padding:22px 26px;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .panel-h .eyebrow{margin-bottom:7px}
+  .panel-h h2{font-family:var(--font-display);font-weight:700;font-size:23px;letter-spacing:-.02em;line-height:1}
+  .panel-h .sub{font-size:13px;color:var(--muted);margin-top:6px}
+  .panel-h .stepnum{font-family:var(--font-display);font-weight:800;font-size:60px;line-height:.8;letter-spacing:-.04em;
+    color:transparent;-webkit-text-stroke:1.5px var(--line);opacity:.9}
+  .panel-b{padding:26px}
+
+  .view{display:none;animation:fade .4s cubic-bezier(.2,.7,.2,1)}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* ---------- Discover cards ---------- */
+  .feed{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media(max-width:700px){.feed{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper);transition:.22s cubic-bezier(.2,.7,.2,1);cursor:pointer;position:relative}
+  .card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:#d8d3c8}
+  .thumb{height:182px;position:relative;display:grid;place-items:center;overflow:hidden}
+  .thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.28))}
+  .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;
+    box-shadow:0 10px 26px rgba(0,0,0,.3);z-index:2;transition:.2s}
+  .card:hover .play{transform:scale(1.08)}
+  .play:after{content:"";border-left:16px solid var(--night);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+  .src{position:absolute;top:13px;left:13px;z-index:2;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.12em;
+    padding:5px 10px;border-radius:8px;background:rgba(12,11,10,.62);color:#fff;text-transform:uppercase;backdrop-filter:blur(6px)}
+  .vlen{position:absolute;bottom:13px;right:13px;z-index:2;font-family:var(--font-mono);font-size:11px;background:rgba(0,0,0,.5);color:#fff;padding:3px 8px;border-radius:7px;backdrop-filter:blur(6px)}
+  .card-b{padding:17px 18px 18px}
+  .creator{display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-bottom:9px}
+  .av{width:24px;height:24px;border-radius:50%;color:#fff;display:grid;place-items:center;font-family:var(--font-display);font-size:11px;font-weight:700}
+  .card-b h3{font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
+  .loc{font-size:12.5px;color:var(--muted)}
+  .eng{display:flex;gap:16px;margin-top:13px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+  .cta{margin-top:15px;width:100%;border:0;background:var(--night);color:#fff;font-family:var(--font-body);font-weight:600;font-size:13.5px;
+    padding:12px;border-radius:12px;cursor:pointer;transition:.18s;letter-spacing:.01em}
+  .cta:hover{background:#000}
+
+  /* ---------- Bundle ---------- */
+  .bundle-head{display:flex;gap:16px;align-items:center;margin-bottom:20px;padding:18px;border-radius:16px;
+    background:linear-gradient(120deg,#faf9f6,#f1eee8);border:1px solid var(--line)}
+  .bundle-head .ic{width:50px;height:50px;border-radius:14px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:24px;flex:0 0 auto}
+  .bundle-head h3{font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.02em}
+  .bundle-head p{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .lineitem{display:flex;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid var(--line)}
+  .lineitem:last-child{border-bottom:0}
+  .li-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+  .li-flight{background:#e7ecff}.li-hotel{background:#efeaff}.li-act{background:#fff0d9}
+  .li-main{flex:1;min-width:0}
+  .li-main .t{font-family:var(--font-display);font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;letter-spacing:-.01em}
+  .li-main .d{font-size:12px;color:var(--muted);margin-top:2px}
+  .li-tag{font-family:var(--font-mono);font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:7px;text-transform:uppercase;letter-spacing:.08em}
+  .tag-ndc{background:#dde4ff;color:#2f3fd6}.tag-social{background:#ffe1e0;color:#d8332e}.tag-mkt{background:#d6f5e6;color:#0e8a5b}
+  .li-price{font-family:var(--font-display);font-weight:700;font-size:16px;white-space:nowrap;letter-spacing:-.01em}
+
+  .anc{margin-top:22px}
+  .anc h4{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:13px}
+  .anc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+  @media(max-width:700px){.anc-grid{grid-template-columns:1fr}}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);
+    border-radius:13px;padding:13px 15px;cursor:pointer;transition:.18s;background:var(--paper)}
+  .toggle:hover{border-color:#d3cec3}
+  .toggle.on{border-color:var(--cyan);background:linear-gradient(120deg,#effdff,#f4faff)}
+  .toggle .tl{font-size:13.5px;font-weight:600}.toggle .tl small{display:block;color:var(--muted);font-weight:400;font-size:11px;margin-top:1px}
+  .toggle .pr{font-family:var(--font-display);font-weight:700;font-size:14px}
+  .sw{width:42px;height:24px;border-radius:999px;background:#d6d2c8;position:relative;transition:.2s;flex:0 0 auto}
+  .sw:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s cubic-bezier(.2,.7,.2,1);box-shadow:0 2px 5px rgba(0,0,0,.22)}
+  .toggle.on .sw{background:var(--cyan)}.toggle.on .sw:after{left:20px}
+
+  /* ---------- Payment ---------- */
+  .cur{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+  .curbtn{font-family:var(--font-mono);border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.06em;transition:.15s}
+  .curbtn.on{background:var(--night);color:#fff;border-color:var(--night)}
+  .pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  @media(max-width:700px){.pay-grid{grid-template-columns:repeat(2,1fr)}}
+  .pm{border:1px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:.18s;font-size:12.5px;font-weight:600;background:var(--paper)}
+  .pm:hover{border-color:#d3cec3;transform:translateY(-2px)}
+  .pm.on{border-color:var(--indigo);background:linear-gradient(120deg,#f1efff,#f6f4ff);box-shadow:0 0 0 3px rgba(91,70,242,.1)}
+  .pm .pmic{font-size:24px;display:block;margin-bottom:7px}
+  .pmnote{margin-top:18px;font-size:13px;color:var(--ink2);background:linear-gradient(120deg,#faf9f6,#f1eee8);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:13px;line-height:1.5}
+  .pmnote b{font-family:var(--font-display);font-weight:700}
+
+  /* ---------- Architecture ---------- */
+  .arch-intro{font-size:14px;color:var(--ink2);margin-bottom:22px;line-height:1.55;max-width:640px}
+  .arch-intro b{font-family:var(--font-display)}
+  .arch{display:grid;grid-template-columns:1fr 58px 1fr 58px 1fr;align-items:center}
+  @media(max-width:860px){.arch{grid-template-columns:1fr;gap:16px}.arrowcol{display:none}}
+  .col-title{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);font-weight:700;margin-bottom:13px;text-align:center}
+  .node{border:1px solid var(--line);border-radius:13px;padding:12px 13px;font-size:12.5px;font-weight:600;margin-bottom:10px;background:var(--paper);display:flex;align-items:center;gap:10px}
+  .node small{display:block;font-weight:400;color:var(--muted);font-size:10.5px;font-family:var(--font-mono);margin-top:1px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .d-legacy{background:#9a968c}.d-social{background:var(--coral)}.d-pay{background:var(--green)}
+  .hub{background:var(--night);color:#fff;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hub:before{content:"";position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 0%,rgba(91,70,242,.5),transparent 60%),radial-gradient(60% 80% at 50% 120%,rgba(22,199,224,.4),transparent 60%)}
+  .hub>*{position:relative;z-index:2}
+  .hub .hb{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#9ee9f3}
+  .hub h3{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:-.02em;margin:9px 0}
+  .hub p{font-size:12px;color:#c9c7d6;line-height:1.5}
+  .hub .built{margin-top:14px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;background:var(--grad);display:inline-block;padding:6px 13px;border-radius:999px;font-weight:700}
+  .arrowcol{display:grid;place-items:center}
+  .arrow{color:var(--cyan);font-size:30px;font-weight:800}
+  .store{background:linear-gradient(125deg,#eefcff,#f1f4ff);border:1px solid #c5ecf3;border-radius:16px;padding:18px;text-align:center}
+  .store h3{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:5px}
+  .store p{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  /* ---------- Sidebar metrics ---------- */
+  .side{position:sticky;top:168px}
+  .totbox{background:var(--night);color:#fff;padding:24px;position:relative;overflow:hidden}
+  .totbox:before{content:"";position:absolute;inset:0;background:radial-gradient(80% 100% at 100% 0%,rgba(91,70,242,.5),transparent 55%),radial-gradient(70% 90% at 0% 100%,rgba(22,199,224,.4),transparent 55%)}
+  .totbox>*{position:relative;z-index:2}
+  .totbox .tl{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a9a6ff}
+  .totbox .tv{font-family:var(--font-display);font-weight:800;font-size:42px;letter-spacing:-.03em;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+  .totbox .br{font-family:var(--font-mono);font-size:11px;color:#9ee9f3;margin-top:8px}
+  .metric{padding:18px 20px;border-bottom:1px solid var(--line)}
+  .metric:last-child{border-bottom:0}
+  .metric .ml{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .metric .mv{font-family:var(--font-display);font-weight:800;font-size:28px;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}
+  .mv.up{color:var(--green)}
+  .mv.accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .delta{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--green);background:#d6f5e6;padding:3px 9px;border-radius:8px}
+  .conv-pill{font-family:var(--font-serif);font-style:italic;font-size:21px;color:var(--ink2)}
+
+  /* ---------- Nav buttons ---------- */
+  .nav-btns{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+  .btn{border:0;border-radius:13px;padding:14px 24px;font-family:var(--font-body);font-weight:600;font-size:14.5px;cursor:pointer;transition:.18s;letter-spacing:.01em}
+  .btn-ghost{background:var(--canvas);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover:not(:disabled){border-color:#cfcabf}
+  .btn-primary{background:var(--night);color:#fff}
+  .btn-primary:hover{background:#000;transform:translateY(-1px)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+
+  /* ---------- Honesty footer ---------- */
+  .honest{margin-top:28px;background:linear-gradient(120deg,#fffaf0,#fff4e0);border:1px solid #f5e2b8;border-radius:16px;padding:18px 20px;display:flex;gap:14px}
+  .honest .hi{font-size:22px}
+  .honest h4{font-family:var(--font-display);font-weight:700;font-size:14px;color:#8a5a12;margin-bottom:5px;letter-spacing:-.01em}
+  .honest p{font-size:13px;color:#7a5a26;line-height:1.55}
+  footer{padding:30px 0;text-align:center;color:var(--muted);font-family:var(--font-mono);font-size:11px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <div class="logo"><span class="must">MUST</span><span class="x">×</span><span class="twai">TWAI</span>
+        <span class="tagk">Custom build · POC</span></div>
+      <div class="badge"><span class="blip"></span> Illustrative prototype · runs offline</div>
+    </div>
+    <div class="stepper" id="stepper">
+      <div class="step active" data-step="0"><span class="n">1</span><span class="lbl">Discover<small>inspiration</small></span></div>
+      <div class="step" data-step="1"><span class="n">2</span><span class="lbl">Smart Bundle<small>offer &amp; order</small></span></div>
+      <div class="step" data-step="2"><span class="n">3</span><span class="lbl">Unified Pay<small>orchestration</small></span></div>
+      <div class="step" data-step="3"><span class="n">4</span><span class="lbl">Under the Hood<small>architecture</small></span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-in">
+      <div class="eyebrow">A working concept for TWAI · built by MUST</div>
+      <h1 id="heroTitle">Turn a <span class="serif-i">scroll</span> into a <span class="accent">booked order</span> — on one stack.</h1>
+      <p id="heroSub">A live prototype of how MUST would stitch Trecco-style social discovery into TWAI's retailing &amp; payments flow — inspiration becomes a bundled, paid order without ripping out a single legacy system.</p>
+      <div class="pains">
+        <span class="pchip">Unified retailing</span>
+        <span class="pchip">One connected ecosystem</span>
+        <span class="pchip">Higher attach &amp; ancillary revenue</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+<div class="wrap">
+<div class="grid">
+
+  <!-- LEFT -->
+  <div>
+    <div class="panel">
+      <div class="panel-h">
+        <div>
+          <div class="eyebrow" id="panelKicker">Step 01 — Discover</div>
+          <h2 id="panelTitle">Social discovery feed</h2>
+          <div class="sub" id="panelSub">Creator-led short video — the Trecco inspiration layer</div>
+        </div>
+        <div class="stepnum" id="stepNum">01</div>
+      </div>
+      <div class="panel-b">
+
+        <!-- STEP 1 -->
+        <div class="view on" id="view0">
+          <div class="feed" id="feed"></div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="view" id="view1">
+          <div class="bundle-head">
+            <div class="ic">🧩</div>
+            <div>
+              <h3 id="bTitle">Your trip, auto-assembled</h3>
+              <p id="bSub">One tap on a video → a complete, sellable package built across channels.</p>
+            </div>
+          </div>
+          <div id="bundleItems"></div>
+          <div class="anc">
+            <h4>Add-ons the engine merchandised for this trip</h4>
+            <div class="anc-grid" id="ancGrid"></div>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="view" id="view2">
+          <div class="cur" id="curRow"></div>
+          <div class="pay-grid" id="payGrid"></div>
+          <div class="pmnote">
+            <span>💳</span>
+            <div><b>One order, orchestrated payment.</b> The same checkout routes cards, wallets, BNPL, local rails and loyalty redemption — picking the lowest-cost path per offer. Mirrors a GQ&nbsp;Pay-style layer, built bespoke to TWAI's order model.</div>
+          </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="view" id="view3">
+          <p class="arch-intro">The traveller sees one clean storefront. Underneath, MUST's orchestration layer reconciles the fragmented sources and the three acquired platforms into a single offer &amp; order — <b>no rip-and-replace of legacy.</b></p>
+          <div class="arch">
+            <div>
+              <div class="col-title">Fragmented sources</div>
+              <div class="node"><span class="dot d-legacy"></span><span>EDIFACT / GDS<small>legacy distribution</small></span></div>
+              <div class="node"><span class="dot d-legacy"></span><span>NDC Offers &amp; Orders<small>airline content</small></span></div>
+              <div class="node"><span class="dot d-social"></span><span>Trecco<small>social discovery video</small></span></div>
+              <div class="node"><span class="dot d-social"></span><span>Travello + BackpackerDeals<small>activities &amp; community</small></span></div>
+              <div class="node"><span class="dot d-pay"></span><span>Payment rails<small>500+ methods</small></span></div>
+            </div>
+            <div class="arrowcol"><div class="arrow">→</div></div>
+            <div>
+              <div class="col-title">MUST orchestration</div>
+              <div class="hub">
+                <div class="hb">Unified Offer &amp; Order Layer</div>
+                <h3>Normalise · Bundle · Price · Settle</h3>
+                <p>One data model maps every source into a single sellable, serviceable order — reissues &amp; refunds included.</p>
+                <div class="built">⚙ Custom-built by MUST</div>
+              </div>
+            </div>
+            <div class="arrowcol"><div class="arrow">→</div></div>
+            <div>
+              <div class="col-title">Traveller storefront</div>
+              <div class="store">
+                <h3>🛍 One Inspire-to-Book journey</h3>
+                <p>Discover → bundle → pay → service, across direct &amp; indirect channels — higher attach, lower cost per booking.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-btns">
+          <button class="btn btn-ghost" id="backBtn" disabled>← Back</button>
+          <button class="btn btn-primary" id="nextBtn">Continue →</button>
+        </div>
+
+        <div class="honest">
+          <span class="hi">🤝</span>
+          <div>
+            <h4>What's real vs. illustrative</h4>
+            <p>This is an <b>illustrative front-end prototype</b> built to demonstrate the concept and delivery capability. Numbers are sample data. In a build phase it would connect to live retailing &amp; payments, NDC offers, and the discovery / activities platforms — scoped via a short discovery sprint, with incremental delivery and no rip-and-replace.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+    <div class="panel side">
+      <div class="totbox">
+        <div class="tl">Order value · live</div>
+        <div class="tv" id="mTotal">—</div>
+        <div class="br" id="mBreak">Select an experience to begin</div>
+      </div>
+      <div class="metric">
+        <div class="ml">Flight-only — legacy capture</div>
+        <div class="mv" id="mFlight">—</div>
+      </div>
+      <div class="metric">
+        <div class="ml">Attach / ancillary revenue <span class="delta" id="mDelta">+0%</span></div>
+        <div class="mv up" id="mAnc">$0</div>
+      </div>
+      <div class="metric">
+        <div class="ml">Revenue uplift vs. seat-only</div>
+        <div class="mv accent" id="mUplift">0%</div>
+      </div>
+      <div class="metric">
+        <div class="ml">Conversion character</div>
+        <div class="conv-pill" id="mConv">awaiting pick</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">MUST CUSTOM SOFTWARE · INSPIRE-TO-BOOK POC FOR TWAI · 2026 · SAMPLE DATA · OFFLINE-READY</div>
+</footer>
+
+<script>
+// ---------- Data ----------
+const EXPERIENCES = [
+  {
+    id:'cap', title:'Sunrise hot-air balloon', loc:'Cappadocia, Türkiye',
+    creator:'wanderlina', av:'W', grad:'linear-gradient(135deg,#ff5d57,#ffb020)', avg:'linear-gradient(135deg,#ff5d57,#ffb020)', vlen:'0:42',
+    likes:'182k', saves:'24k',
+    flight:{airline:'Turkish Airlines', route:'DXB → IST → ASR', brand:'NDC · Flex', price:486},
+    hotel:{name:'Cave Suites Göreme', nights:2, price:220},
+    activity:{name:'Sunrise balloon + breakfast', price:175},
+    ancillaries:[
+      {id:'bag', t:'Extra checked bag', d:'23kg', p:35, on:true},
+      {id:'seat', t:'Window seat + legroom', d:'both legs', p:48, on:false},
+      {id:'transfer', t:'Private airport transfer', d:'ASR ↔ hotel', p:60, on:true},
+      {id:'photo', t:'Pro balloon photo pack', d:'creator add-on', p:40, on:false}
+    ]
+  },
+  {
+    id:'dxb', title:'Desert dune safari at dusk', loc:'Dubai, UAE',
+    creator:'theroamingr', av:'R', grad:'linear-gradient(135deg,#ffb020,#ff5d57)', avg:'linear-gradient(135deg,#ffb020,#ff5d57)', vlen:'1:03',
+    likes:'241k', saves:'37k',
+    flight:{airline:'Emirates', route:'LHR → DXB', brand:'NDC · Saver+', price:540},
+    hotel:{name:'Desert Rose Resort', nights:3, price:610},
+    activity:{name:'Dune safari + BBQ dinner', price:130},
+    ancillaries:[
+      {id:'bag', t:'Extra checked bag', d:'23kg', p:40, on:true},
+      {id:'lounge', t:'Lounge access', d:'DXB', p:55, on:false},
+      {id:'dune', t:'Sandboarding upgrade', d:'creator add-on', p:35, on:true},
+      {id:'ins', t:'Trip protection', d:'cancel-any-reason', p:42, on:false}
+    ]
+  },
+  {
+    id:'bkk', title:'Old town street-food crawl', loc:'Bangkok, Thailand',
+    creator:'maxeats', av:'M', grad:'linear-gradient(135deg,#13b87a,#16c7e0)', avg:'linear-gradient(135deg,#13b87a,#16c7e0)', vlen:'0:58',
+    likes:'96k', saves:'15k',
+    flight:{airline:'Singapore Airlines', route:'SIN → BKK', brand:'NDC · Lite', price:215},
+    hotel:{name:'Riverside Boutique', nights:2, price:180},
+    activity:{name:'Night food tour (10 stops)', price:65},
+    ancillaries:[
+      {id:'bag', t:'Extra checked bag', d:'20kg', p:28, on:false},
+      {id:'seat', t:'Forward seat', d:'one leg', p:22, on:true},
+      {id:'cook', t:'Thai cooking class', d:'creator add-on', p:48, on:true},
+      {id:'sim', t:'eSIM data pack', d:'5GB', p:14, on:false}
+    ]
+  },
+  {
+    id:'bali', title:'Diving the coral reef', loc:'Bali, Indonesia',
+    creator:'oceansoul', av:'O', grad:'linear-gradient(135deg,#16c7e0,#5b46f2)', avg:'linear-gradient(135deg,#16c7e0,#5b46f2)', vlen:'1:21',
+    likes:'138k', saves:'29k',
+    flight:{airline:'Garuda Indonesia', route:'SYD → DPS', brand:'NDC · Flex', price:395},
+    hotel:{name:'Reef Edge Villas', nights:4, price:520},
+    activity:{name:'2-tank guided reef dive', price:120},
+    ancillaries:[
+      {id:'bag', t:'Sports/dive gear bag', d:'32kg', p:55, on:true},
+      {id:'seat', t:'Extra-legroom seat', d:'both legs', p:60, on:false},
+      {id:'cert', t:'Underwater photo + cert', d:'creator add-on', p:45, on:true},
+      {id:'spa', t:'Arrival spa package', d:'villa add-on', p:70, on:false}
+    ]
+  }
+];
+
+const PAYMENTS = [
+  {id:'card', ic:'💳', t:'Visa / Mastercard'},
+  {id:'apple', ic:'', t:'Apple Pay'},
+  {id:'gpay', ic:'🅖', t:'Google Pay'},
+  {id:'bnpl', ic:'🧾', t:'Klarna · BNPL'},
+  {id:'points', ic:'✈️', t:'Airline points'},
+  {id:'local', ic:'🌐', t:'UPI / Alipay'}
+];
+
+const CURRENCIES = [
+  {c:'USD', s:'$', m:1},
+  {c:'EUR', s:'€', m:0.92},
+  {c:'AED', s:'AED ', m:3.67},
+  {c:'THB', s:'฿', m:36},
+];
+
+const CONV = {cap:'inspiration-led',dxb:'high-intent',bkk:'impulse save',bali:'bucket-list'};
+
+// ---------- State ----------
+let step = 0, selected = null, anc = {}, pay = 'card', cur = CURRENCIES[0];
+
+// ---------- Helpers ----------
+function exp(){ return EXPERIENCES.find(e=>e.id===selected); }
+function fmt(usd){
+  const v = usd*cur.m;
+  const n = v>=100 ? Math.round(v) : Math.round(v*100)/100;
+  return cur.s + n.toLocaleString();
+}
+function flightOnly(){ return selected ? exp().flight.price : 0; }
+function ancTotal(){ return selected ? exp().ancillaries.reduce((s,a)=> s+(anc[a.id]?a.p:0),0) : 0; }
+function extrasTotal(){ return selected ? exp().hotel.price + exp().activity.price + ancTotal() : 0; }
+function grandTotal(){ return flightOnly() + extrasTotal(); }
+
+// ---------- Renderers ----------
+function renderFeed(){
+  document.getElementById('feed').innerHTML = EXPERIENCES.map(e=>`
+    <div class="card" data-pick="${e.id}">
+      <div class="thumb" style="background:${e.grad}">
+        <span class="src">▶ Trecco</span>
+        <div class="play"></div>
+        <span class="vlen">${e.vlen}</span>
+      </div>
+      <div class="card-b">
+        <div class="creator"><span class="av" style="background:${e.avg}">${e.av}</span>@${e.creator}</div>
+        <h3>${e.title}</h3>
+        <div class="loc">📍 ${e.loc}</div>
+        <div class="eng"><span>❤ ${e.likes}</span><span>🔖 ${e.saves} saved</span></div>
+        <button class="cta" data-pick="${e.id}">Build my trip from this →</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderBundle(){
+  const e = exp(); if(!e) return;
+  document.getElementById('bTitle').textContent = `${e.title} · ${e.loc}`;
+  document.getElementById('bSub').textContent = `Inspired by @${e.creator}'s video — assembled across NDC, marketplace & social in one order.`;
+  document.getElementById('bundleItems').innerHTML = `
+    <div class="lineitem">
+      <div class="li-ic li-flight">✈️</div>
+      <div class="li-main"><div class="t">${e.flight.airline} <span class="li-tag tag-ndc">NDC offer</span></div>
+        <div class="d">${e.flight.route} · ${e.flight.brand}</div></div>
+      <div class="li-price">${fmt(e.flight.price)}</div>
+    </div>
+    <div class="lineitem">
+      <div class="li-ic li-hotel">🏨</div>
+      <div class="li-main"><div class="t">${e.hotel.name}</div>
+        <div class="d">${e.hotel.nights} nights · dynamic packaging</div></div>
+      <div class="li-price">${fmt(e.hotel.price)}</div>
+    </div>
+    <div class="lineitem">
+      <div class="li-ic li-act">🎟️</div>
+      <div class="li-main"><div class="t">${e.activity.name} <span class="li-tag tag-social">from Trecco</span></div>
+        <div class="d">via Travello / BackpackerDeals inventory</div></div>
+      <div class="li-price">${fmt(e.activity.price)}</div>
+    </div>`;
+  document.getElementById('ancGrid').innerHTML = e.ancillaries.map(a=>`
+    <div class="toggle ${anc[a.id]?'on':''}" data-anc="${a.id}">
+      <div class="tl">${a.t}<small>${a.d}</small></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="pr">${fmt(a.p)}</span><span class="sw"></span>
+      </div>
+    </div>`).join('');
+}
+
+function renderPay(){
+  document.getElementById('curRow').innerHTML = CURRENCIES.map(c=>`
+    <button class="curbtn ${c.c===cur.c?'on':''}" data-cur="${c.c}">${c.c}</button>`).join('');
+  document.getElementById('payGrid').innerHTML = PAYMENTS.map(p=>`
+    <div class="pm ${p.id===pay?'on':''}" data-pay="${p.id}">
+      <span class="pmic">${p.ic||'💠'}</span>${p.t}</div>`).join('');
+}
+
+function renderMetrics(){
+  const fo = flightOnly(), ex = extrasTotal(), gt = grandTotal();
+  document.getElementById('mTotal').textContent = selected? fmt(gt):'—';
+  document.getElementById('mBreak').textContent = selected? `Flight ${fmt(fo)} + extras ${fmt(ex)}` : 'Select an experience to begin';
+  document.getElementById('mFlight').textContent = selected? fmt(fo):'—';
+  document.getElementById('mAnc').textContent = selected? fmt(ex):'$0';
+  const uplift = fo? Math.round((gt-fo)/fo*100):0;
+  document.getElementById('mUplift').textContent = uplift+'%';
+  document.getElementById('mDelta').textContent = '+'+uplift+'%';
+  document.getElementById('mConv').textContent = selected? CONV[selected] : 'awaiting pick';
+}
+
+const TITLES = [
+  ['Step 01 — Discover','Social discovery feed','Creator-led short video — the Trecco inspiration layer'],
+  ['Step 02 — Bundle','Smart bundle','One tap → a complete, sellable offer & order'],
+  ['Step 03 — Pay','Unified payment','One checkout, every rail, lowest-cost routing'],
+  ['Step 04 — Architecture','Under the hood','How the fragmented stack becomes one journey']
+];
+
+function renderStep(){
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('active', +s.dataset.step===step));
+  document.querySelectorAll('.view').forEach((v,i)=>v.classList.toggle('on', i===step));
+  document.getElementById('panelKicker').textContent = TITLES[step][0];
+  document.getElementById('panelTitle').textContent = TITLES[step][1];
+  document.getElementById('panelSub').textContent = TITLES[step][2];
+  document.getElementById('stepNum').textContent = '0'+(step+1);
+  document.getElementById('backBtn').disabled = step===0;
+  document.getElementById('nextBtn').textContent = step===3 ? 'Restart demo ↺' : 'Continue →';
+  if(step===1) renderBundle();
+  if(step===2) renderPay();
+  renderMetrics();
+}
+
+function goStep(n){
+  if(n>=1 && !selected){ alert('Pick an experience first — tap any video card.'); step=0; renderStep(); return; }
+  if(n>3) n=0;
+  step = Math.max(0, Math.min(3, n));
+  renderStep();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- Events ----------
+document.addEventListener('click', e=>{
+  const pick = e.target.closest('[data-pick]');
+  if(pick){ selected=pick.dataset.pick; anc={}; exp().ancillaries.forEach(a=>anc[a.id]=a.on);
+    step=1; renderStep(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const t = e.target.closest('[data-anc]');
+  if(t){ const id=t.dataset.anc; anc[id]=!anc[id]; renderBundle(); renderMetrics(); return; }
+  const pm = e.target.closest('[data-pay]');
+  if(pm){ pay=pm.dataset.pay; renderPay(); return; }
+  const cb = e.target.closest('[data-cur]');
+  if(cb){ cur=CURRENCIES.find(c=>c.c===cb.dataset.cur); renderPay(); renderMetrics(); if(step===1) renderBundle(); return; }
+  const st = e.target.closest('.step');
+  if(st){ goStep(+st.dataset.step); return; }
+});
+document.getElementById('nextBtn').addEventListener('click', ()=> goStep(step===3?0:step+1));
+document.getElementById('backBtn').addEventListener('click', ()=> goStep(step-1));
+
+// ---------- Init ----------
+renderFeed();
+renderStep();
+</script>
+</body>
+</html>
